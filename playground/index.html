@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Extraction Playground</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div><p class="eyebrow">DOCUMENT METRICS TOOLKIT</p><h1>Extraction Playground</h1><p>Explore the extraction pipeline on your own documents.</p></div>
+    <div class="local"><span></span> Local workspace</div>
+  </header>
+  <main class="workspace">
+    <section class="card input-panel">
+      <div class="section-heading"><span class="number">01</span><h2>Documents</h2></div>
+      <div id="dropzone" class="dropzone">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 7v12a2 2 0 0 0 2 2h13l4-11H7L3 19"/></svg>
+        <strong>Drop PDF files here</strong><p>or select documents from your computer</p>
+        <div class="actions"><button id="pick-files" type="button">Choose PDFs</button><button id="pick-folder" type="button">Choose folder</button></div>
+        <input id="files" type="file" accept=".pdf,application/pdf" multiple hidden>
+        <input id="folder" type="file" webkitdirectory multiple hidden>
+      </div>
+      <div id="selection" class="selection" hidden></div>
+      <label class="field">Local file or folder path<input id="path" placeholder="Optional — path on the machine running the server"></label>
+      <p class="hint">For large folders, enter the local path to avoid copying PDFs through the browser. Files are processed independently.</p>
+      <div class="section-heading"><span class="number">02</span><h2>Extraction instructions</h2></div>
+      <div id="modes" class="tabs" aria-label="Input mode">
+        <button type="button" data-mode="prompt" aria-pressed="true">Prompt</button>
+        <button type="button" data-mode="schema" aria-pressed="false">JSON schema</button>
+        <button type="button" data-mode="metrics" aria-pressed="false">Metric definitions</button>
+        <button type="button" data-mode="parse" aria-pressed="false">Parse only</button>
+      </div>
+      <label id="prompt-field" class="field">Instructions<textarea id="prompt" rows="4" placeholder="Extract the main requirements, dates, exceptions and referenced sections."></textarea></label>
+      <label id="definition-field" class="field" hidden><span id="definition-label">JSON schema</span><textarea id="definition" class="mono" rows="8" spellcheck="false"></textarea></label>
+      <button type="button" id="load-definition" hidden>Load JSON file</button><input id="definition-file" type="file" accept=".json,application/json" hidden>
+      <p id="mode-hint" class="hint">A prompt without a schema requests a string value with evidence.</p>
+      <div class="section-heading"><span class="number">03</span><h2>Pipeline settings</h2></div>
+      <label class="field">Starting configuration<select id="profile"><option value="generic">Generic (lexical retrieval)</option><option value="accuracy-first">Accuracy-first</option><option value="agent">Bounded agent</option><option value="complex-schema">Complex schema (experimental)</option><option value="example">Example</option><option value="defaults">Library defaults</option><option value="custom">Custom</option></select></label>
+      <div id="quick" class="fields"></div>
+      <p class="hint" id="strategy-description"></p>
+      <div id="advanced-fields"></div>
+      <details id="advanced"><summary>Configuration file &amp; diagnostics</summary>
+        <div class="actions"><button type="button" id="import-config">Import JSON</button><button type="button" id="export-config">Export JSON</button></div>
+        <input id="config-file" type="file" accept=".json,application/json" hidden>
+        <details><summary>Edit complete JSON</summary><textarea id="raw-config" class="mono" rows="14" spellcheck="false"></textarea><button id="apply-raw" type="button">Apply JSON</button></details>
+        <label class="check"><input id="trace" type="checkbox"> Record private model exchanges</label>
+        <p class="hint">Traces may contain confidential document text.</p>
+      </details>
+      <p class="hint" id="model-summary"></p>
+      <button type="button" id="run" class="primary" disabled>Run extraction</button>
+      <p role="status" id="status" class="status">Connecting to local server…</p>
+    </section>
+    <section class="card result-panel">
+      <div class="result-heading"><div class="section-heading"><span class="number">04</span><h2>Results</h2></div><button id="download" type="button" disabled>Export results</button></div>
+      <div id="run-summary" class="run-summary" hidden></div>
+      <div class="result-selectors" id="result-selectors" hidden><label class="field">Document<select id="document-select"></select></label><label class="field" id="metric-field">Metric<select id="metric-select"></select></label></div>
+      <div class="tabs result-tabs" id="result-tabs" aria-label="Result view">
+        <button type="button" data-view="results" aria-pressed="true">Results</button>
+        <button type="button" data-view="evidence" aria-pressed="false">Evidence</button>
+        <button type="button" data-view="retrieval" aria-pressed="false">Retrieval</button>
+        <button type="button" data-view="exchanges" aria-pressed="false">Model exchanges</button>
+      </div>
+      <div id="result-content" class="result-content"><div class="empty"><div class="empty-symbol">∅</div><h3>No extraction yet</h3><p>Select documents, configure a pipeline and run extraction. Results and supporting evidence will appear here.</p></div></div>
+      <details id="errors" hidden><summary>Document errors</summary><pre id="error-content"></pre></details>
+    </section>
+  </main>
+  <footer>Local browser UI · Same extraction CLI and toolkit</footer>
+</body>
+</html>

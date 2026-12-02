@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docextract"
+version = "0.1.0"
+description = "Reusable components for schema-driven metrics extraction from documents"
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.23,<5", "Babel>=2.17,<3", "filelock>=4,<5", "referencing>=0.37,<1"]
+
+[project.optional-dependencies]
+langextract = ["langextract==1.7.2"]
+agent = ["pydantic-ai-slim[openai]==2.77.0", "openai>=3.50,<4", "httpx2>=2.7,<3"]
+agent-python = ["pydantic-ai-harness[ipython]==0.77.0"]
+test-fixtures = ["reportlab>=4,<5"]
+lexical = ["haystack-ai==3.5.0"]
+native-pdf = ["pypdf[crypto]>=7.2,<8", "pypdfium2>=4.30,<6"]
+layout = ["docling>=2.50,<3", "pypdf[crypto]>=7.2,<8"]
+pdf = [
+    "docling>=2.50,<3",
+    "pypdf[crypto]>=7.2,<8",
+    "pypdfium2>=4.30,<6",
+    "beautifulsoup4>=4.12,<5",
+    "haystack-ai==3.5.0",
+]
+models = [
+    "haystack-ai==3.5.0",
+    "sentence-transformers>=6.3,<7",
+    "huggingface-hub>=1.31,<3",
+    "pypdfium2>=4.30,<6",
+    "pillow>=10,<13",
+]
+structured-retrieval = ["haystack-ai==3.5.0", "docling-core[chunking]==2.108.0"]
+dev = ["beautifulsoup4>=4.12,<5", "numpy>=1.24,<3", "pillow>=10,<13", "ruff>=0.11,<1"]
+
+static-analysis = ["mypy>=1.16,<2", "vulture>=2.14,<3"]
+
+[tool.setuptools.packages.find]
+include = ["metric_toolkit*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["metric_toolkit/contracts.py"]

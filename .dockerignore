@@ -1,0 +1,14 @@
+**
+!pyproject.toml
+!uv.lock
+!extract.py
+!metric_toolkit/
+!metric_toolkit/**
+!configs/
+!configs/generic.json
+!configs/example.json
+!configs/accuracy-first.json
+!configs/agent.json
+!configs/complex-schema.json
+**/__pycache__
+**/*.pyc

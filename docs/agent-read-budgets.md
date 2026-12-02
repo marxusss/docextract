@@ -1,0 +1,5 @@
+# Agent read budgets
+
+The agent can search and read the entire indexed document. `agent.max_search_results` limits the number of hits per search response, not the scope of the index; `next_offset` allows pagination. `agent.max_pages_per_read` limits the number of distinct pages requested by `read_pages`, `read_neighbors`, and `find_facts` per call. Larger requests are rejected before reading, and the agent can request smaller batches. Neither setting limits cumulative evidence discovery. Both default to null for unchanged behavior. Single-page reads and model generation are separate controls; these settings do not guarantee generation termination.
+
+`configs/agent.json` is an experimental dense-page profile with a 24-hit search response and a 15-page read batch. The values are explicit operating points for comparison, not accuracy-optimal defaults. Preserve the same model, source and query in comparisons. Record actual tool calls, returned evidence, token use and timeout/length termination. Use the existing extraction output cap and reasoning budget settings for independent generation-control experiments; do not silently treat a truncated output as success.

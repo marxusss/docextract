@@ -1,0 +1,33 @@
+{
+  "retrieval": {
+    "strategy": "lexical",
+    "unit": "page",
+    "max_pages": null,
+    "rrf_lexical_weight": 0.25,
+    "query_normalization": false
+  },
+  "parsing": {
+    "backend": "native",
+    "native_engine": "pdfium",
+    "ocr_fallback": true,
+    "device": "auto",
+    "ocr_backend": "auto"
+  },
+  "extraction": {
+    "base_url": null,
+    "model": null,
+    "structured_outputs": true,
+    "max_output_tokens": null
+  },
+  "embedding": {
+    "model": "nvidia/Nemotron-3.5-Embed-8B-BF16",
+    "device": "auto",
+    "revision": "781e779ee4ca9c2d2a4f38321993556baeab49a1",
+    "batch_size": 8
+  },
+  "decision": {
+    "model": null,
+    "device": "auto"
+  },
+  "execution": "standard"
+}

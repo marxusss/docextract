@@ -1,0 +1,16 @@
+services:
+  extraction:
+    build:
+      context: .
+      args:
+        TOOLKIT_EXTRAS: ${TOOLKIT_EXTRAS:---extra native-pdf --extra lexical}
+    volumes:
+      - ./data:/data
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      REVIEWER_BASE_URL: ${REVIEWER_BASE_URL:-}
+      REVIEWER_MODEL: ${REVIEWER_MODEL:-}
+      REVIEWER_API_KEY: ${REVIEWER_API_KEY:-}
+    command: ["/data/documents", "--parse-only", "--output", "/data/results.json"]

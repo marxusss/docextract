@@ -1,0 +1,75 @@
+name: Toolkit checks
+on:
+  push:
+    branches:
+      - main
+      - 'fix/**'
+      - 'public-export-*'
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install uv
+      - run: uv lock --check
+      - run: uv sync --python 3.13 --locked --extra native-pdf --extra lexical --extra dev --extra static-analysis --extra agent --extra test-fixtures --extra langextract --extra agent-python
+      - run: uv run --no-sync python -m compileall -q metric_toolkit tests tools *.py
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - name: Reject added Python comment tokens
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then exit 0; fi
+          git diff --no-ext-diff --unified=0 "$BASE_SHA" "$GITHUB_SHA" -- '*.py' \
+            | uv run --no-sync python tools/check_python_comments.py
+      - name: Report potentially unused declarations
+        continue-on-error: true
+        run: uv run --no-sync vulture metric_toolkit tests *.py --min-confidence 60
+      - name: Type-check page and provenance contracts
+        run: uv run --no-sync mypy
+      - run: node --check playground/app.js
+      - run: uv run --no-sync python -m unittest discover -v
+  structured-retrieval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install uv
+      - run: uv sync --locked --extra structured-retrieval --extra dev
+      - run: uv run --no-sync python -m unittest tests.test_chunk_retrieval tests.test_chunk_units -v
+        env:
+          HAYSTACK_TELEMETRY_ENABLED: 'false'
+          HF_HUB_OFFLINE: '1'
+
+  playground-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install uv
+      - run: uv sync --locked --extra native-pdf --extra lexical --extra test-fixtures
+      - run: uv pip install playwright
+      - run: uv run --no-sync python -m playwright install chromium
+      - run: uv run --no-sync python -m tools.verify_playground_browser
+        env:
+          HAYSTACK_TELEMETRY_ENABLED: 'false'
+          HF_HUB_OFFLINE: '1'
