@@ -33,6 +33,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then exit 0; fi
+          if ! git cat-file -e "$BASE_SHA:metric_toolkit/__init__.py" 2>/dev/null; then exit 0; fi
           git diff --no-ext-diff --unified=0 "$BASE_SHA" "$GITHUB_SHA" -- '*.py' \
             | uv run --no-sync python tools/check_python_comments.py
       - name: Report potentially unused declarations
